@@ -1,0 +1,147 @@
+<mvc:View xmlns:layout="sap.ui.layout"
+    xmlns:form="sap.ui.layout.form"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns:core="sap.ui.core"
+    xmlns="sap.m" 
+    controllerName="sap.training.exc.controller.Overview" 
+    core:require="{formatter: 'sap/training/exc/controller/formatters/FlightClassFormatter'}">
+
+    <Page title="{i18n>overviewPageTitle}">
+
+        <Panel headerText="{i18n>customerPanelHeader}" expanded="{device>/system/desktop}" expandable="{= !${device>/system/desktop}}" class="sapUiResponsiveMargin" width="auto">
+
+            <form:SimpleForm editable="true" layout="ResponsiveGridLayout">
+                <form:toolbar>
+                    <Toolbar>
+                        <ToolbarSpacer/>
+                        <Button text="{i18n>newCustomerButtonText}" icon="sap-icon://create" press="onCreatePress" enabled="{= ${customer>/CustomerName} !== undefined &amp;&amp; ${customer>/CustomerName}.length > 0 }"/>
+                    </Toolbar>
+                </form:toolbar>
+                <core:Title text="{i18n>generalDataFormContainerTitle}" />
+                <Label text="{i18n>formLabelText}" />
+                <Input value="{customer>/Form}" />
+                <Label text="{i18n>nameLabelText}" />
+                <Input required="true" value="{customer>/CustomerName}" placeholder="Max Mustermann" valueLiveUpdate="true"/>
+                <Label text="{i18n>discountLabelText}" />
+                <!--   <Input value="{customer>/Discount}" description="%"/> -->
+                <Input value="{
+                                path:'customer>/Discount', 
+                                type: 'sap.ui.model.type.Integer',
+                                constraints: {
+                                minimum: 0,
+                                maximum: 100
+                              }
+                }" description="%"/>
+                <!-- <layoutData>
+                        <layout:GridData span="XL6 L5 M5 S12"></layout:GridData>
+                    </layoutData> -->
+                <Label text="Birthdate" />
+                <DatePicker value="{customer>/Birthdate}" />
+                <Label text="Title"/>
+                <Select items="{customer>/availableTitles}" selectedKey="{customer>/Title}">
+                    <items>
+                        <core:Item key="{customer>key}" text="{customer>text}"/>
+                    </items>
+                </Select>
+                <core:Title text="{i18n>addressDataFormContainerTitle}" />
+                <Label text="{i18n>streetLabelText}" />
+                <Input value="{customer>/Street}" />
+                <Label text="{i18n>postcodeLabelText}" />
+                <Input value="{customer>/PostCode}" />
+                <Label text="{i18n>cityLabelText}" />
+                <Input value="{customer>/City}" />
+                <Label text="{i18n>countryLabelText}" />
+                <Input value="{customer>/Country}" />
+                <core:Title text="{i18n>contactDataFormContainerTitle}" />
+                <Label text="{i18n>emailLabelText}" />
+                <Input value="{customer>/Email}" />
+                <Label text="{i18n>phoneLabelText}" />
+                <Input value="{customer>/Telephone}" />
+            </form:SimpleForm>
+
+        </Panel>
+        <Table items="{
+        path:'/UX_Customer',
+        sorter:[{path:'City', group:true} , {path:'CustomerName', descending: false}]
+        }" mode="SingleSelectLeft" selectionChange="onCustomerSelect" headerText="Customers" id="customer_table">
+            <headerToolbar>
+                <Toolbar >
+                    <Title text="{i18n>customerTableHeader}"/>
+                    <ToolbarSpacer />
+                    <SearchField width="40%" search="onCustomerSearch"/>
+                </Toolbar>
+            </headerToolbar>
+            <columns>
+                <Column >
+                    <Text text="Customer Name"/>
+                </Column>
+                <Column minScreenWidth="Desktop">
+                    <Text text="Street"/>
+                </Column>
+                <Column >
+                    <Text text="City"/>
+                </Column>
+                <Column minScreenWidth="Desktop" demandPopin="true">
+                    <Text text="Email"/>
+                </Column>
+            </columns>
+            <items>
+                <ColumnListItem type="Navigation" press="onCustomerPress">
+                    <cells>
+                        <ObjectIdentifier title="{CustomerName}" text="{Form}"/>
+                        <Text text="{Street}"></Text>
+                        <Text text="{PostCode}, {City} ({Country})"></Text>
+                        <Link text="{Email}" href="mailto:{Email}"/>
+                    </cells>
+                </ColumnListItem>
+            </items>
+
+        </Table>
+        <Table id="booking_table" items="{_Bookings}" headerText="{i18n>bookingTableHeader}" growing="true" growingThreshold="5">
+            <columns>
+                <Column >
+                    <Text text="{i18n>airlineColumnHeader}"/>
+                </Column>
+                <Column minScreenWidth="Desktop">
+                    <Text text="Booking Number"/>
+                </Column>
+                <Column minScreenWidth="Desktop" demandPopin="true">
+                    <Text text="{i18n>fldateColumnHeader}"/>
+                </Column>
+                <Column >
+                    <Text text="{i18n>classColumnHeader}"/>
+                </Column>
+                <Column hAlign="End" minScreenWidth="Desktop" demandPopin="true">
+                    <Text text="{i18n>paymentColumnHeader}"/>
+                </Column>
+                <Column minScreenWidth="Desktop" demandPopin="true">
+                    <Text text="{i18n>cancellationColumnHeader}"/>
+                </Column>
+            </columns>
+            <items>
+                <ColumnListItem >
+                    <cells>
+                        <ObjectIdentifier title="{AirlineID}" text="{ConnectionNumber}"/>
+                        <Text text="{BookingNumber}"/>
+                        <Text text="{path:'FlightDate', type:'sap.ui.model.type.Date', formatOptions: {source: 'yyyy-MM-dd'}}"/>
+
+                        <!--    <ObjectStatus text="{Class}" state="Information" inverted="true" /> -->
+                        <ObjectStatus text="{path:'Class', formatter:'.flightFormatter.flightClassFormatter'}" state="{path:'Class', formatter:'.flightFormatter.flightClassStatusFormatter'}" inverted="true" />
+
+                        <ObjectNumber number="{
+                                    parts:[{path: 'ForeignCurrencyPayment'}, {path:'ForeignCurrency'}],
+                                    type: 'sap.ui.model.type.Currency',
+                                    formatOptions:{
+                                        showMeasure: false
+                                    }
+                                    }" unit="{ForeignCurrency}"/>
+                        <!-- <ObjectStatus text="{IsCancelled}" state="Error" inverted="true" /> -->
+                        <!--   <core:Icon src="sap-icon://cancel" visible="{= ${IsCancelled} === 'X'}"></core:Icon> -->
+                        <ObjectStatus icon="{= ${IsCancelled} === 'X' ? 'sap-icon://cancel' : 'sap-icon://accept'}" state="{= ${IsCancelled} === 'X' ? 'Error' : 'Success'}" text="{= ${IsCancelled} === 'X' ? 'Canceled' : 'Booked'}" />
+                    </cells>
+                </ColumnListItem>
+
+            </items>
+        </Table>
+    </Page>
+</mvc:View>

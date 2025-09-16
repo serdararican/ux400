@@ -1,0 +1,10 @@
+<mvc:View controllerName="sap.training.exc.controller.NotFound"
+          xmlns:mvc="sap.ui.core.mvc"
+          xmlns="sap.m">
+	<MessagePage title="{i18n>notFoundPage.title}" text="{i18n>notFoundPage.text}"  >
+    <customDescription>
+        <Link text="{i18n>notFoundPage.link}" press="onNavToOverviewPress"></Link>
+    </customDescription>
+    
+    </MessagePage>
+</mvc:View>

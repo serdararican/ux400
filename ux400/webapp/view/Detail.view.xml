@@ -1,0 +1,45 @@
+<mvc:View controllerName="sap.training.exc.controller.Detail"
+   xmlns:mvc="sap.ui.core.mvc"
+   xmlns="sap.m"
+   xmlns:form="sap.ui.layout.form"
+   xmlns:core="sap.ui.core">
+
+   <Page title="{i18n>detailPage.title}" showNavButton="true" navButtonPress="onNavBack">
+      <content>
+         <form:SimpleForm editable="true" layout="ResponsiveGridLayout">
+            <core:Title text="{i18n>generalDataFormContainerTitle}" />
+            <Label text="{i18n>formLabelText}" />
+            <Text text="{Form}" />
+            <Label text="{i18n>nameLabelText}" />
+            <Text  text="{CustomerName}" />
+            <Label text="{i18n>discountLabelText}" />
+            <!--   <Text text="{customer>/Discount}" description="%"/> -->
+            <Text text="{
+                                path:'customer>/Discount', 
+                                type: 'sap.ui.model.type.Integer',
+                                constraints: {
+                                minimum: 0,
+                                maximum: 100
+                              }
+                }" />
+            <!-- <layoutData>
+                        <layout:GridData span="XL6 L5 M5 S12"></layout:GridData>
+                    </layoutData> -->
+            <Label text="{i18n>streetLabelText}" />
+            <Text text="{Street}" />
+            <Label text="{i18n>postcodeLabelText}" />
+            <Text text="{PostCode}" />
+            <Label text="{i18n>cityLabelText}" />
+            <Text text="{City}" />
+            <Label text="{i18n>countryLabelText}" />
+            <Text text="{Country}" />
+            <core:Title text="{i18n>contactDataFormContainerTitle}" />
+            <Label text="{i18n>emailLabelText}" />
+            <Text text="{Email}" />
+            <Label text="{i18n>phoneLabelText}" />
+            <Text text="{Telephone}" />
+         </form:SimpleForm>
+      </content>
+   </Page>
+
+</mvc:View>
